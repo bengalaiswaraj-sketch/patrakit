@@ -1,0 +1,88 @@
+# patrakit Pro: LLM configuration for AI layouts
+#
+# STATUS: this is the design for patrakit Pro, which is not built yet.
+# The free package does not read this file and never calls an LLM.
+#
+# How to use it
+#   1. Copy this file to patrakit.llm.yaml and add that name to .gitignore.
+#   2. Set "active_profile" and edit that profile.
+#   3. Put the API key in an environment variable, never in this file.
+#   4. Check the setup:
+#        patrakit llm check --llm-config patrakit.llm.yaml
+#   5. Render:
+#        patrakit render report.json -o report.pdf --layout ai \
+#          --llm-config patrakit.llm.yaml
+#
+# patrakit loads this file only when you pass its path, or set
+# PATRAKIT_LLM_CONFIG. It is never picked up from the current folder, so a
+# downloaded project cannot redirect your API key to its own server.
+# PATRAKIT_LLM_PROFILE overrides "active_profile".
+# Unknown settings are rejected, so typing mistakes do not pass silently.
+#
+# You pay your LLM provider directly. Check its data-use terms before you
+# send business data, especially on free tiers.
+
+version: 1
+active_profile: gemini
+
+profiles:
+  gemini:
+    provider: gemini                  # endpoint is built in
+    model: gemini-3.1-flash-lite
+    api_key_env: GEMINI_API_KEY       # NAME of the variable, not the key
+    structured_output: json_schema
+
+  openai:
+    provider: openai                  # endpoint is built in
+    model: gpt-6.2-sol
+    api_key_env: OPENAI_API_KEY
+    structured_output: json_schema
+
+  azure:
+    provider: openai_compatible
+    base_url: https://YOUR-RESOURCE-NAME.openai.azure.com/openai/v1/
+    model: YOUR-DEPLOYMENT-NAME       # your deployment name
+    api_key_env: AZURE_OPENAI_API_KEY
+    structured_output: json_schema    # your deployed model must support it
+
+  local:
+    provider: openai_compatible       # for example, Ollama on this machine
+    base_url: http://localhost:11434/v1/
+    model: YOUR-LOCAL-MODEL
+    api_key_env: null                 # allowed only for a localhost address
+    structured_output: json_object    # the reply is still checked by patrakit
+
+# Rules for openai_compatible profiles
+#   - base_url is required.
+#   - HTTPS is required, except for localhost, 127.0.0.1 and [::1].
+#   - The endpoint must support the Chat Completions API.
+#
+# structured_output
+#   json_schema  the provider enforces the layout schema
+#   json_object  the provider returns JSON; patrakit checks the schema
+#   prompt_only  for endpoints with neither; patrakit checks the schema
+#
+# Optional per profile
+#   temperature: 0.2    # leave out to use the model default; some models
+#                       # reject this setting
+
+request:
+  timeout_seconds: 60
+  max_retries: 1                      # network errors, rate limits, 5xx
+  max_output_tokens: 4000             # includes reasoning tokens on some models
+
+privacy:
+  send_values: false                  # false: send block IDs, types and sizes only
+                                      # true: also send titles, text, labels, values
+  log_prompts: false                  # true writes prompts and replies to the
+                                      # log, which may contain business data
+
+layout:
+  cache_enabled: true                 # reuse a plan for the same report structure
+  cache_dir: .patrakit_cache
+  fallback_to_rules: true             # on failure, use the built-in layout and warn
+  max_repair_attempts: 1              # retries after an invalid or overflowing plan
+
+limits:
+  max_calls_per_render: 3             # all requests, including retries and repairs
+  max_input_tokens: 8000              # estimated before sending; no call if larger
