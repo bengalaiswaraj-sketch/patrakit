@@ -2,13 +2,6 @@
 
 **Describe a report once in Python or JSON. Save it as Word, PDF, PowerPoint or Excel.**
 
-<!-- RELEASE CHECKLIST: remove the status note only after every command in this file
-     has been tested against the package installed from PyPI. Replace bengalaiswaraj-sketch. -->
-
-> **Status: pre-release.** This README is the specification for version 1.0.
-> The package is not on PyPI yet, so the commands below do not work today.
-> `patrakit` is a working name.
-
 ## Install
 
 Python 3.11 or later.
@@ -77,10 +70,6 @@ Each image must come from the code beside it. `scripts/build_gallery.py` runs th
 
 Word, PowerPoint and Excel pages are rendered for these images with LibreOffice.
 They can look slightly different in Microsoft Office.
-
-<!-- GALLERY RULES: no mock-ups and no hand-edited images. For each entry, replace the
-     "Image pending" line with the commented image tag after the script has created it.
-     Use absolute URLs so the images are not dependent on the page showing this file. -->
 
 ### PDF
 
