@@ -109,7 +109,7 @@ Report(
 </td>
 <td>
 
-<img alt="PDF page with a revenue figure and bar chart" width="420" src="https://raw.githubusercontent.com/bengalaiswaraj-sketch/patrakit/main/docs/pdf_sample.png">
+<img alt="PDF page with a revenue figure and bar chart" width="420" src="https://raw.githubusercontent.com/bengalaiswaraj-sketch/patrakit/master/docs/pdf_sample.png">
 
 </td>
 </tr>
@@ -141,7 +141,7 @@ Report(
 </td>
 <td>
 
-<img alt="Word page with a heading and bullet list" width="420" src="https://raw.githubusercontent.com/bengalaiswaraj-sketch/patrakit/main/docs/word_sample.png">
+<img alt="Word page with a heading and bullet list" width="420" src="https://raw.githubusercontent.com/bengalaiswaraj-sketch/patrakit/master/docs/word_sample.png">
 
 </td>
 </tr>
@@ -174,7 +174,7 @@ Report(
 </td>
 <td>
 
-<img alt="PowerPoint slide with an editable chart" width="420" src="https://raw.githubusercontent.com/bengalaiswaraj-sketch/patrakit/main/docs/ppt_sample.png">
+<img alt="PowerPoint slide with an editable chart" width="420" src="https://raw.githubusercontent.com/bengalaiswaraj-sketch/patrakit/master/docs/ppt_sample.png">
 
 </td>
 </tr>
@@ -207,7 +207,7 @@ Report(
 </td>
 <td>
 
-<img alt="Excel sheet with KPIs and formatted data" width="420" src="https://raw.githubusercontent.com/bengalaiswaraj-sketch/patrakit/main/docs/excel_sample.png">
+<img alt="Excel sheet with KPIs and formatted data" width="420" src="https://raw.githubusercontent.com/bengalaiswaraj-sketch/patrakit/master/docs/excel_sample.png">
 
 </td>
 </tr>
