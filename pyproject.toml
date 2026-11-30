@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "patrakit"
-version = "0.1.2"
+version = "0.2.0"
 description = "Describe a report once in Python or JSON. Save it as Word, PDF, PowerPoint or Excel."
 readme = "README.md"
 license = "Apache-2.0"
