@@ -11,6 +11,8 @@
 
 **Describe a report once in Python, JSON, or Markdown. Save it as Word, PDF, PowerPoint, Excel, or HTML.**
 
+<!-- mcp-name: io.github.bengalaiswaraj-sketch/patrakit -->
+
 ## Install
 
 Python 3.11 or later.

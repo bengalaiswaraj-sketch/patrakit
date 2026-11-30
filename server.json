@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.bengalaiswaraj-sketch/patrakit",
+  "title": "Patrakit",
+  "description": "Generate Word, PDF, PowerPoint, Excel, and HTML reports from JSON or Markdown",
+  "repository": {
+    "url": "https://github.com/bengalaiswaraj-sketch/patrakit",
+    "source": "github"
+  },
+  "version": "0.2.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "patrakit",
+      "version": "0.2.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
