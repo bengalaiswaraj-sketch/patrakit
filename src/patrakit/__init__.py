@@ -60,7 +60,7 @@ __all__ = [
     "FeatureNotAvailableError",
 ]
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 
 def _data_to_chart_parts(
