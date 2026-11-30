@@ -211,6 +211,51 @@ Report(
 </tr>
 </table>
 
+## Template gallery
+
+Ready-to-use templates you can download and run. Each generates real output files from
+synthetic data.
+
+```bash
+patrakit templates list
+patrakit templates download sales-report ./demo
+python ./demo/annual_sales_report.py
+```
+
+| Template | Category | Formats | Download |
+|---|---|---|---|
+| Academic Performance Report | Education | PDF, Word | `patrakit templates download academic-performance` |
+| Weekly Project Status Report | Business | PDF, Word | `patrakit templates download project-status-report` |
+| Six Years Financial Report | Finance | PDF, Excel | `patrakit templates download financial-report` |
+| Commercial Invoice | Business | PDF, Excel | `patrakit templates download commercial-invoice` |
+| Annual Sales Report | Business | PDF, PowerPoint | `patrakit templates download sales-report` |
+
+<table>
+<tr>
+<td><img alt="Academic Performance Report" width="160" src="https://raw.githubusercontent.com/bengalaiswaraj-sketch/patrakit/master/docs/templates/academic_performance.png"></td>
+<td><img alt="Weekly Project Status Report" width="160" src="https://raw.githubusercontent.com/bengalaiswaraj-sketch/patrakit/master/docs/templates/project_status_report.png"></td>
+<td><img alt="Six Years Financial Report" width="160" src="https://raw.githubusercontent.com/bengalaiswaraj-sketch/patrakit/master/docs/templates/financial_report.png"></td>
+<td><img alt="Commercial Invoice" width="160" src="https://raw.githubusercontent.com/bengalaiswaraj-sketch/patrakit/master/docs/templates/commercial_invoice.png"></td>
+<td><img alt="Annual Sales Report" width="160" src="https://raw.githubusercontent.com/bengalaiswaraj-sketch/patrakit/master/docs/templates/annual_sales_report.png"></td>
+</tr>
+<tr>
+<td><em>Academic Performance</em></td>
+<td><em>Project Status</em></td>
+<td><em>Financial Report</em></td>
+<td><em>Commercial Invoice</em></td>
+<td><em>Sales Report</em></td>
+</tr>
+</table>
+
+You can also search templates by keyword:
+
+```bash
+patrakit templates search invoice
+patrakit templates list --category finance
+```
+
+All templates use made-up data and need no API key.
+
 ## Five runnable examples
 
 The examples are included in the package, so you do not need to clone the repository.

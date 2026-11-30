@@ -39,6 +39,16 @@ def main(argv: list[str] | None = None) -> int:
     p_copy.add_argument("name", help="Example name")
     p_copy.add_argument("dest", help="Destination directory")
 
+    p_templates = sub.add_parser("templates", help="List, search, or download templates")
+    tpl_sub = p_templates.add_subparsers(dest="templates_command")
+    p_tpl_list = tpl_sub.add_parser("list", help="List available templates")
+    p_tpl_list.add_argument("--category", help="Filter by category (business, finance, education, ...)")
+    p_tpl_search = tpl_sub.add_parser("search", help="Search templates by keyword")
+    p_tpl_search.add_argument("query", help="Search query")
+    p_tpl_download = tpl_sub.add_parser("download", help="Download a template to a directory")
+    p_tpl_download.add_argument("name", help="Template name")
+    p_tpl_download.add_argument("dest", nargs="?", default=".", help="Destination directory (default: current)")
+
     args = parser.parse_args(argv)
 
     if args.command is None:
@@ -56,6 +66,8 @@ def main(argv: list[str] | None = None) -> int:
             return _cmd_fonts(args)
         elif args.command == "examples":
             return _cmd_examples(args)
+        elif args.command == "templates":
+            return _cmd_templates(args)
     except PatrakitError as e:
         print(f"Error: {e}", file=sys.stderr)
         return 1
@@ -182,6 +194,66 @@ def _cmd_examples(args: argparse.Namespace) -> int:
 
     else:
         print("Usage: patrakit examples list | patrakit examples copy NAME DIR", file=sys.stderr)
+        return 2
+
+
+def _cmd_templates(args: argparse.Namespace) -> int:
+    from patrakit.templates import TEMPLATES, list_templates, search_templates
+
+    if args.templates_command == "list":
+        templates = list_templates(category=getattr(args, "category", None))
+        if not templates:
+            print("No templates found.")
+            return 0
+        print("Available templates:")
+        print()
+        for t in templates:
+            print(f"  {t.name:30s} [{t.category}]")
+            print(f"    {t.description}")
+            print(f"    Formats: {', '.join(t.formats)}  |  Tags: {', '.join(t.tags)}")
+            print()
+        return 0
+
+    elif args.templates_command == "search":
+        results = search_templates(args.query)
+        if not results:
+            print(f"No templates matching '{args.query}'.")
+            return 0
+        print(f"Templates matching '{args.query}':")
+        print()
+        for t in results:
+            print(f"  {t.name:30s} [{t.category}]")
+            print(f"    {t.description}")
+            print()
+        return 0
+
+    elif args.templates_command == "download":
+        name = args.name
+        if name not in TEMPLATES:
+            print(f"Error: Unknown template '{name}'. Run 'patrakit templates list'.", file=sys.stderr)
+            return 2
+
+        info = TEMPLATES[name]
+        src = Path(__file__).parent / "templates" / info.script
+        if not src.exists():
+            print(f"Error: Template file not found: {src}", file=sys.stderr)
+            return 1
+
+        dest_dir = Path(args.dest)
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        dest = dest_dir / info.script
+
+        if dest.exists():
+            print(f"Error: File already exists: {dest}", file=sys.stderr)
+            return 1
+
+        shutil.copy2(src, dest)
+        print(f"Downloaded {info.title} to {dest}")
+        print(f"Run: python {dest}")
+        return 0
+
+    else:
+        print("Usage: patrakit templates list | search QUERY | download NAME [DIR]", file=sys.stderr)
         return 2
 
 
