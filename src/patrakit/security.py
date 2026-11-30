@@ -95,9 +95,9 @@ def reject_macro_extension(path: str | Path) -> None:
 def validate_output_extension(path: str | Path) -> str:
     ext = Path(path).suffix.lower()
     reject_macro_extension(path)
-    if ext not in {".docx", ".pdf", ".pptx", ".xlsx"}:
+    if ext not in {".docx", ".pdf", ".pptx", ".xlsx", ".html"}:
         raise ReportValidationError(
-            f"Unknown output format '{ext}'. Supported: .docx, .pdf, .pptx, .xlsx"
+            f"Unknown output format '{ext}'. Supported: .docx, .pdf, .pptx, .xlsx, .html"
         )
     return ext
 

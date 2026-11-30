@@ -39,6 +39,8 @@ def main(argv: list[str] | None = None) -> int:
     p_copy.add_argument("name", help="Example name")
     p_copy.add_argument("dest", help="Destination directory")
 
+    sub.add_parser("mcp-server", help="Start the MCP server for AI agent integration")
+
     p_templates = sub.add_parser("templates", help="List, search, or download templates")
     tpl_sub = p_templates.add_subparsers(dest="templates_command")
     p_tpl_list = tpl_sub.add_parser("list", help="List available templates")
@@ -66,6 +68,8 @@ def main(argv: list[str] | None = None) -> int:
             return _cmd_fonts(args)
         elif args.command == "examples":
             return _cmd_examples(args)
+        elif args.command == "mcp-server":
+            return _cmd_mcp_server(args)
         elif args.command == "templates":
             return _cmd_templates(args)
     except PatrakitError as e:
@@ -75,6 +79,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Error: {e}", file=sys.stderr)
         return 1
 
+    return 0
+
+
+def _cmd_mcp_server(args: argparse.Namespace) -> int:
+    from patrakit.mcp_server import run_server
+    run_server()
     return 0
 
 

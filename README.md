@@ -9,7 +9,7 @@
 [![GitHub Issues](https://img.shields.io/github/issues/bengalaiswaraj-sketch/patrakit)](https://github.com/bengalaiswaraj-sketch/patrakit/issues)
 [![GitHub Forks](https://img.shields.io/github/forks/bengalaiswaraj-sketch/patrakit?logo=github)](https://github.com/bengalaiswaraj-sketch/patrakit/network/members)
 
-**Describe a report once in Python or JSON. Save it as Word, PDF, PowerPoint or Excel.**
+**Describe a report once in Python, JSON, or Markdown. Save it as Word, PDF, PowerPoint, Excel, or HTML.**
 
 ## Install
 
@@ -62,14 +62,14 @@ report = Report(
     ],
 )
 
-for extension in ("docx", "pdf", "pptx", "xlsx"):
+for extension in ("docx", "pdf", "pptx", "xlsx", "html"):
     result = report.save(f"review.{extension}")
     print(result.path)
     for warning in result.warnings:
         print(f"  {warning.code}: {warning.message}")
 ```
 
-You get four files from one report definition. Each format follows its own layout rules,
+You get five files from one report definition. Each format follows its own layout rules,
 so the files share content and style but do not look identical.
 
 ## Gallery
@@ -432,11 +432,219 @@ for a JSON string or dictionary.
 Image paths must stay inside the report's asset folder. For a JSON file, that is the
 folder that contains it. patrakit does not load images from web addresses.
 
+## HTML output
+
+patrakit also renders to self-contained HTML files — useful for email, web previews,
+chatbot responses, and Streamlit/Gradio apps.
+
+```python
+report.save("review.html")
+```
+
+The HTML file is a single file with inline CSS, embedded chart SVGs, and base64 images.
+It is responsive, prints cleanly, and needs no external resources.
+
+## Markdown input
+
+LLMs generate Markdown naturally. patrakit accepts it directly:
+
+```python
+from patrakit import Report
+
+md = """
+# Monthly Report
+
+Revenue grew 9% year over year.
+
+| Region | Revenue | Growth |
+|--------|---------|--------|
+| North  | $1.25M  | 12%    |
+| South  | $980K   | 7%     |
+
+- Launched mobile app
+- Closed 128 accounts
+"""
+
+report = Report.from_markdown(md)
+report.save("report.pdf")
+report.save("report.docx")
+```
+
+Headings, paragraphs, bullet lists, tables, images, and horizontal rules are all
+converted to patrakit blocks. Markdown files (`.md`) are also accepted by
+`Report.from_file()` and the CLI.
+
+## Natural-language report generation
+
+Generate a report from a plain-English description using your own LLM account:
+
+```python
+from patrakit import Report
+
+report = Report.from_prompt(
+    "Create a quarterly sales report with revenue $4.2M across 4 regions, "
+    "include a bar chart and summary table",
+    provider="openai",  # or "anthropic", "google"
+)
+report.save("sales.pdf")
+```
+
+Set your API key via environment variable (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`,
+or `GOOGLE_API_KEY`) or pass `api_key=` explicitly. The LLM generates valid patrakit
+JSON; patrakit validates and auto-retries once if the output is invalid.
+
+```bash
+pip install "patrakit[ai-openai]"    # for OpenAI
+pip install "patrakit[ai-anthropic]" # for Anthropic
+pip install "patrakit[ai-google]"    # for Google
+pip install "patrakit[ai]"           # all three
+```
+
+patrakit sends your prompt to the LLM provider you choose. It never sends your
+report data to any service.
+
+## ReportBuilder — incremental construction
+
+Build reports block by block, useful for streaming LLM output or step-by-step
+construction:
+
+```python
+from patrakit import ReportBuilder, Heading, Text, KPIRow
+
+builder = ReportBuilder(title="Q4 Review", theme="modern")
+builder.add(Heading("Summary"))
+builder.add(Text("Revenue grew 9% year over year."))
+builder.add(KPIRow({"Revenue": "$4.2M"}))
+
+# Validate at any point
+errors = builder.validate()
+
+# Save when done
+builder.save("report.pdf")
+```
+
+## MCP server (Model Context Protocol)
+
+patrakit includes an MCP server so any MCP-compatible AI agent (Claude, Cursor,
+Windsurf, Cline, etc.) can generate documents as a tool call — no code generation
+needed.
+
+```bash
+pip install "patrakit[mcp]"
+patrakit mcp-server
+```
+
+Add to your MCP client configuration:
+
+```json
+{
+  "mcpServers": {
+    "patrakit": {
+      "command": "patrakit",
+      "args": ["mcp-server"]
+    }
+  }
+}
+```
+
+The server exposes five tools:
+
+| Tool | What it does |
+|---|---|
+| `patrakit_render` | Render a JSON report to PDF, Word, PowerPoint, Excel, or HTML |
+| `patrakit_validate` | Validate a report definition without rendering |
+| `patrakit_list_templates` | List available templates |
+| `patrakit_schema` | Return the JSON Schema for report definitions |
+| `patrakit_from_markdown` | Convert Markdown to a rendered report |
+
+## AI framework integrations
+
+patrakit ships tool wrappers for the major AI/agent frameworks. Each integration
+is an optional extra — install only what you need.
+
+### LangChain
+
+```bash
+pip install "patrakit[langchain]"
+```
+
+```python
+from patrakit.integrations.langchain import PatrakitReportTool, PatrakitMarkdownTool
+
+tools = [PatrakitReportTool(), PatrakitMarkdownTool()]
+agent = initialize_agent(tools=tools, llm=llm)
+agent.run("Create a PDF sales report for Q4")
+```
+
+### LangGraph
+
+```bash
+pip install "patrakit[langchain]"
+```
+
+```python
+from patrakit.integrations.langgraph import get_tools
+from langgraph.prebuilt import ToolNode
+
+tool_node = ToolNode(get_tools())
+```
+
+### LlamaIndex
+
+```bash
+pip install "patrakit[llamaindex]"
+```
+
+```python
+from patrakit.integrations.llamaindex import PatrakitReportTool
+from llama_index.core.agent import ReActAgent
+
+tool = PatrakitReportTool()
+agent = ReActAgent.from_tools([tool], llm=llm)
+```
+
+### CrewAI
+
+```bash
+pip install "patrakit[crewai]"
+```
+
+```python
+from patrakit.integrations.crewai import PatrakitTool
+
+report_writer = Agent(
+    role="Report Writer",
+    tools=[PatrakitTool()],
+)
+```
+
+### Google ADK
+
+```bash
+pip install "patrakit[google-adk]"
+```
+
+```python
+from patrakit.integrations.google_adk import PatrakitReportTool
+from google.adk.agents import Agent
+
+agent = Agent(
+    name="report_writer",
+    tools=[PatrakitReportTool()],
+)
+```
+
+### Install all integrations
+
+```bash
+pip install "patrakit[all-integrations]"
+```
+
 ## For AI agents
 
 - JSON Schema: [`schema/report.schema.json`](https://github.com/bengalaiswaraj-sketch/patrakit/blob/main/schema/report.schema.json)
 - Agent guide: [`llms.txt`](https://github.com/bengalaiswaraj-sketch/patrakit/blob/main/llms.txt)
-- A small MCP server is planned for a later release.
+- MCP server: `patrakit mcp-server`
 
 A good agent workflow is: read the schema, create the JSON, run `patrakit validate`,
 then run `patrakit render` and read the warnings.
@@ -449,9 +657,10 @@ then run `patrakit render` and read the warnings.
 | PDF | Fixed pages | Accessibility and archival standards are not claimed |
 | PowerPoint | Each level 1 heading starts a slide; long content continues on new slides; charts are editable | Check slides for fit before you present them |
 | Excel | A summary sheet, plus sheets for tables and editable charts | Values only; no generated formulas |
+| HTML | Self-contained file with inline CSS, SVG charts, and base64 images | Responsive; designed for web and email |
 
-patrakit creates new documents. It does not edit existing ones, accept HTML as input or
-offer a visual designer.
+patrakit creates new documents. It does not edit existing ones or offer a visual
+designer.
 
 ## Privacy
 
@@ -466,9 +675,14 @@ patrakit Pro is **planned and not on sale yet**.
 | Feature | Free | Pro (planned) |
 |---|:---:|:---:|
 | All content blocks and JSON Schema | ✓ | ✓ |
-| Word, PDF, PowerPoint and Excel output | ✓ | ✓ |
+| Word, PDF, PowerPoint, Excel and HTML output | ✓ | ✓ |
 | Three built-in themes and your own theme file | ✓ | ✓ |
 | Choose fonts for each role | ✓ | ✓ |
+| Markdown input (`Report.from_markdown()`) | ✓ | ✓ |
+| Natural-language generation (`Report.from_prompt()`) | ✓ | ✓ |
+| ReportBuilder (incremental construction) | ✓ | ✓ |
+| MCP server for AI agents | ✓ | ✓ |
+| LangChain / LangGraph / LlamaIndex / CrewAI / Google ADK tools | ✓ | ✓ |
 | Premium report designs | | ✓ |
 | Your own PDF and slide templates | | ✓ |
 | Advanced PDF layouts: multi-column, dashboard, cover page | | ✓ |

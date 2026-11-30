@@ -35,6 +35,9 @@ def render(
     elif ext == ".xlsx":
         from patrakit.renderers.xlsx import render_xlsx
         return render_xlsx(title, subtitle, blocks, output_path, theme, asset_root, strict_fonts, block_ids)
+    elif ext == ".html":
+        from patrakit.renderers.html import render_html
+        return render_html(title, subtitle, blocks, output_path, theme, asset_root, strict_fonts, block_ids)
     else:
         from patrakit.errors import ReportValidationError
         raise ReportValidationError(f"Unknown format: {ext}")

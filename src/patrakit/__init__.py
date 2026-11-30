@@ -34,6 +34,7 @@ from patrakit.model.blocks import (
     TextBlock,
 )
 from patrakit.model.report import ReportModel
+from patrakit.builder import ReportBuilder
 from patrakit.theme import Fonts, Theme
 
 __all__ = [
@@ -48,6 +49,7 @@ __all__ = [
     "Break",
     "Theme",
     "Fonts",
+    "ReportBuilder",
     "RenderResult",
     "RenderWarning",
     "PatrakitError",
@@ -330,7 +332,61 @@ class Report:
     def from_file(path: str | Path) -> "Report":
         path = Path(path)
         text = path.read_text(encoding="utf-8")
+        if path.suffix.lower() in (".md", ".markdown"):
+            return Report.from_markdown(text, asset_root=path.parent)
         return Report.from_json(text, asset_root=path.parent)
+
+    @staticmethod
+    def from_markdown(
+        text: str,
+        *,
+        theme: str = "modern",
+        asset_root: str | Path | None = None,
+    ) -> "Report":
+        """Parse Markdown text into a Report.
+
+        Supports headings, paragraphs, bullet lists, tables, and images.
+        """
+        from patrakit.markdown_parser import parse_markdown
+
+        parsed = parse_markdown(text)
+        report_dict: dict[str, Any] = {
+            "schema_version": "1.0",
+            "title": parsed["title"] or "Report",
+            "theme": theme,
+            "blocks": parsed["blocks"],
+        }
+        return Report.from_json(report_dict, asset_root=asset_root)
+
+    @staticmethod
+    def from_prompt(
+        prompt: str,
+        *,
+        provider: str | None = None,
+        model: str | None = None,
+        api_key: str | None = None,
+        base_url: str | None = None,
+        max_retries: int = 1,
+        theme: str | None = None,
+    ) -> "Report":
+        """Generate a Report from a natural-language description using the caller's LLM.
+
+        Requires an API key for one of: OpenAI, Anthropic, or Google.
+        Set via environment variable or pass explicitly.
+        """
+        from patrakit.ai import report_from_prompt
+
+        report_dict = report_from_prompt(
+            prompt,
+            provider=provider,
+            model=model,
+            api_key=api_key,
+            base_url=base_url,
+            max_retries=max_retries,
+        )
+        if theme:
+            report_dict["theme"] = theme
+        return Report.from_json(report_dict)
 
     def to_dict(self) -> dict[str, Any]:
         blocks_data = []
