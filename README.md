@@ -1,5 +1,14 @@
 # patrakit
 
+[![PyPI Version](https://img.shields.io/pypi/v/patrakit?color=blue&logo=pypi&logoColor=white)](https://pypi.org/project/patrakit/)
+[![Python Version](https://img.shields.io/pypi/pyversions/patrakit?logo=python&logoColor=white)](https://pypi.org/project/patrakit/)
+[![Install](https://img.shields.io/badge/pip%20install-patrakit-brightgreen?logo=python&logoColor=white)](https://pypi.org/project/patrakit/)
+[![PyPI Downloads](https://img.shields.io/pypi/dm/patrakit?color=brightgreen)](https://pypistats.org/packages/patrakit)
+[![License](https://img.shields.io/github/license/bengalaiswaraj-sketch/patrakit)](https://github.com/bengalaiswaraj-sketch/patrakit/blob/main/LICENSE)
+[![GitHub Stars](https://img.shields.io/github/stars/bengalaiswaraj-sketch/patrakit?style=flat&logo=github)](https://github.com/bengalaiswaraj-sketch/patrakit/stargazers)
+[![GitHub Issues](https://img.shields.io/github/issues/bengalaiswaraj-sketch/patrakit)](https://github.com/bengalaiswaraj-sketch/patrakit/issues)
+[![GitHub Forks](https://img.shields.io/github/forks/bengalaiswaraj-sketch/patrakit?logo=github)](https://github.com/bengalaiswaraj-sketch/patrakit/network/members)
+
 **Describe a report once in Python or JSON. Save it as Word, PDF, PowerPoint or Excel.**
 
 ## Install
