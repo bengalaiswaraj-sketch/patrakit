@@ -1,4 +1,4 @@
-# I Built a Python Library That Generates Word, PDF, PowerPoint, and Excel From One Report Definition
+# Patrakit: a Python Library That Generates Word, PDF, PowerPoint, and Excel From One Report Definition
 
 Every developer who's worked in a business setting knows this workflow: you build a quarterly report as a PDF, then someone asks for it in Word so they can edit it, then the CFO wants the numbers in Excel, and finally the VP needs slides for the board meeting. Same data, four formats, four completely different tools.
 
